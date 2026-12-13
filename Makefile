@@ -15,8 +15,8 @@
 
 # ---- Configuration ---------------------------------------------------------
 
-CONTAINER ?= ibex-tang-nano-oss-cad         # running container name
-IMAGE     ?= ibex-tang-nano-oss-cad         # image tag built from the Containerfile
+# image tag built from the Containerfile
+IMAGE     ?= ibex-tang-nano-oss-cad
 BOARD     ?= tangnano9k         			# openFPGALoader board
 TTY       ?= /dev/ttyUSB1       			# UART console (interface B)
 
@@ -42,34 +42,34 @@ ifneq ($(wildcard /opt/litex),)
 EXEC    = bash -lc
 EXEC_IT = bash -lc
 else
-EXEC    = podman exec $(CONTAINER) bash -lc
-EXEC_IT = podman exec -it $(CONTAINER) bash -lc
+EXEC    = ssh $(IMAGE).devpod 
+EXEC_IT = ssh $(IMAGE).devpod 
 endif
 
 .DEFAULT_GOAL := help
 
 # ---- Container -------------------------------------------------------------
 
-image: ## Build the container image
-	podman build -t $(IMAGE) .
+devpodup:
+	devpod up . --id  $(IMAGE) --ide none --devcontainer-path .devcontainer/devcontainer.json
 
-up: ## Start (or create) the container
-	podman start $(CONTAINER) 2>/dev/null || \
-	podman run -dit --privileged --group-add=keep-groups --name $(CONTAINER) -v "$$PWD":/work $(IMAGE)
+image:devpodup  ## Build the container image
+
+up:devpodup  ## Start (or create) the container
 
 down: ## Stop and remove the container
-	-podman rm -f $(CONTAINER)
+	-devpod delete  $(IMAGE)
 
 shell: ## Open a shell in the container
-	$(EXEC_IT) 'cd /work && exec bash'
+	$(EXEC_IT)  
 
 # ---- Build -----------------------------------------------------------------
 
 soc: ## Build the SoC gateware + BIOS
-	$(EXEC) 'cd /work && python3 tn9k_ibex.py --build'
+	$(EXEC) 'python3 tn9k_ibex.py --build'
 
 app: ## Build one app (APP=blink)
-	$(EXEC) 'cd /work && make -C apps APP=$(APP)'
+	$(EXEC) 'make -C apps APP=$(APP)'
 
 apps: ## Build every app under apps/
 	@for a in $(APPS); do \
