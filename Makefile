@@ -16,7 +16,7 @@
 # ---- Configuration ---------------------------------------------------------
 
 # image tag built from the Containerfile
-IMAGE     ?= ibex-tang-nano-oss-cad
+IMAGE     ?= ibex-tang-oss
 BOARD     ?= tangnano9k         			# openFPGALoader board
 TTY       ?= /dev/ttyUSB1       			# UART console (interface B)
 
