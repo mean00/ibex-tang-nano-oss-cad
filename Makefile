@@ -74,7 +74,7 @@ app: ## Build one app (APP=blink)
 apps: ## Build every app under apps/
 	@for a in $(APPS); do \
 		echo ">> building $$a"; \
-		$(EXEC) "cd /work && make -C apps APP=$$a" || exit 1; \
+		$(EXEC) "make -C apps APP=$$a" || exit 1; \
 	done
 
 # ---- Flash / run -----------------------------------------------------------
@@ -83,15 +83,15 @@ detect: ## Detect the board over JTAG
 	$(EXEC) 'openFPGALoader --detect -b $(BOARD)'
 
 flash-bitstream: ## Flash the bitstream to FPGA config flash
-	$(EXEC) 'cd /work && openFPGALoader -b $(BOARD) -f $(GATEWARE)'
+	$(EXEC) 'openFPGALoader -b $(BOARD) -f $(GATEWARE)'
 
 flash-bios: ## Flash the BIOS to external SPI flash (offset 0)
-	$(EXEC) 'cd /work && openFPGALoader -b $(BOARD) --external-flash -o 0 $(BIOS)'
+	$(EXEC) 'openFPGALoader -b $(BOARD) --external-flash -o 0 $(BIOS)'
 
 flash: flash-bitstream flash-bios ## Flash bitstream + BIOS
 
 flash-app: app ## Flash APP to SPI flash at APP_FLASH_OFFSET (for flash-boot)
-	$(EXEC) 'cd /work && openFPGALoader -b $(BOARD) --external-flash \
+	$(EXEC) 'openFPGALoader -b $(BOARD) --external-flash \
 		-o $(APP_FLASH_OFFSET) build/apps/$(APP)/$(APP).fbi'
 
 reset: ## Reload the board from flash
@@ -100,7 +100,7 @@ reset: ## Reload the board from flash
 # Wake the FTDI UART so the first console after power-on isn't blank (see
 # scripts/prime_uart.py). Ignore failures: on a warm port it's a no-op, and we
 # don't want a missing device to block the console attempt.
-PRIME = -$(EXEC) 'cd /work && python3 scripts/prime_uart.py $(TTY) $(BAUD)' 2>/dev/null; true
+PRIME = -$(EXEC) 'python3 scripts/prime_uart.py $(TTY) $(BAUD)' 2>/dev/null; true
 
 # litex_term only quits on a double Ctrl-C; a single Ctrl-C or a closed terminal
 # leaves it orphaned in the container, still holding the port. A later console
@@ -114,7 +114,7 @@ serial: ## Open the serial console
 run: app ## Serial-boot APP over the console (e.g. run APP=echo)
 	-$(EXEC) 'pkill -f "[l]itex_term"' 2>/dev/null; true
 	$(PRIME)
-	$(EXEC_IT) 'cd /work && litex_term $(TTY) --speed $(BAUD) \
+	$(EXEC_IT) 'litex_term $(TTY) --speed $(BAUD) \
 		--kernel=build/apps/$(APP)/$(APP).bin'
 
 # ---- Housekeeping ----------------------------------------------------------
