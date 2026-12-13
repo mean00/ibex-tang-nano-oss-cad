@@ -84,9 +84,9 @@ RUN cd /opt/litex/litex && git apply --verbose /tmp/litex-apicula-nextpnr-freq.p
 
 # Opt the Tang Nano 9K target into the distributed-RAM register file so the SoC
 # fits the GW1NR-9; the default flip-flop file overflows its LUTs (106%).
-COPY litex-boards-tang-nano-regfile.patch /tmp/litex-boards-tang-nano-regfile.patch
-RUN cd /opt/litex/litex-boards && git apply --verbose /tmp/litex-boards-tang-nano-regfile.patch \
-    && rm /tmp/litex-boards-tang-nano-regfile.patch
+#FX COPY litex-boards-tang-nano-regfile.patch /tmp/litex-boards-tang-nano-regfile.patch
+#FX RUN cd /opt/litex/litex-boards && git apply --verbose /tmp/litex-boards-tang-nano-regfile.patch \
+    #FX && rm /tmp/litex-boards-tang-nano-regfile.patch
 
 # Replace the lowRISC Ibex clock-gating cell with a pass-through. The latch-based
 # gate does not route onto Gowin's global clock network through
